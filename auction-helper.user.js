@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Noni's DIY Auction Helper
 // @namespace    HV Forum Tools
-// @version      0.7.23
+// @version      0.7.24
 // @description  Making the Noni's Auction a little more friendly :)
 // @author       sparroff (original), SIRIUSs (current), CornerCactus (contributor)
 // @match        https://forums.e-hentai.org/*showtopic*
@@ -19,11 +19,15 @@
 /*
  * Noni's DIY Auction Helper
  * ------------------------------------------------------------------
- * Patch: Minor change to regex
+ * Patch: Static tracking-icon start gate
  *
  * Release/Patch Notes:
- * Horizontal tab character is now recognized.
+ * Listing icons and bid eligibility use the posted start plus 10 minutes.
+ * Icon presence is decided once per page load.
  */
+
+const PAGE_LOAD_TIME = Date.now();
+const AUCTION_START_DELAY_MS = 10 * 60 * 1000;
 
 const SHOWTOPIC = new URLSearchParams(window.location.search).get('showtopic');
 const FIRST_POST_REGEX = new RegExp("\\[(.*?)\\](.*?)\\((?:current:|start:)(.*?)(\\d+(?:\\.\\d+){0,})([kKmMbBtT])", '');
@@ -86,14 +90,17 @@ function refreshloop(){
     if(!(location.href.includes("showtopic") && document.title.includes("DIY") && document.title.includes("Auction"))) return;
     let firstposts = [...document.querySelectorAll('.borderwrap')].filter(function( post ) {return post.querySelector('.postdetails')!=null});
     let topicstarter = ""
+    let showTrackingIcons = false;
     for(let i=0;i<firstposts.length;i++){
         if(i==0) {
             topicstarter = firstposts[i].querySelector('.bigusername').innerText
             if(firstposts[i].querySelectorAll('.postdetails')[0].querySelector('a').innerText != '#1') break;
+            const auctionTimes = get_datas(firstposts[i]);
+            showTrackingIcons = Number.isFinite(auctionTimes?.start) && PAGE_LOAD_TIME >= auctionTimes.start + AUCTION_START_DELAY_MS;
         }
         if(firstposts[i].querySelector('.bigusername').innerText != topicstarter) break
         Object.assign(LOT_IN_POST, get_all_lots(firstposts[i].querySelector('div[id^="post-"').innerText.split('\n')))
-        format_post(firstposts[i], LOT_IN_POST);
+        if (showTrackingIcons) format_post(firstposts[i], LOT_IN_POST);
     }
     get_lot_links();
     create_menu();
@@ -348,7 +355,7 @@ function set_auction_timer(post){
     let auc_times = get_datas(post);
 
     document.querySelector('#NAE_auction_end').setAttribute('data-end_time',auc_times.end-1000);
-    document.querySelector('#NAE_auction_end').setAttribute('data-start_time',auc_times.start);
+    document.querySelector('#NAE_auction_end').setAttribute('data-start_time',auc_times.start + AUCTION_START_DELAY_MS);
     add_timer('NAE_auction_end');
     return auc_times.end-1000;
 }
