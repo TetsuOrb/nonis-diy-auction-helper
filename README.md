@@ -1,6 +1,6 @@
 # Noni's DIY Auction Helper
 
-Version 0.7.23 of the auction helper for E-Hentai forum auction threads.
+Version 0.7.24 of the auction helper for E-Hentai forum auction threads.
 
 ## Install
 
@@ -14,8 +14,16 @@ If the link displays source text, check that Tampermonkey is enabled and allowed
 
 The installation link stays the same for future versions. The script's `@updateURL` and `@downloadURL` both point to that file; Tampermonkey can check it for updates. Future releases must increase `@version` and replace the same file on `main`.
 
+## v0.7.24 changes
+
+- Listing tracking icons are available only when the page loads at or after the posted auction start plus 10 minutes. Reload the page after that time if icons are absent.
+- Bid processing and the existing proxy start gate use the same 10-minute cutoff as the host tool. Bids exactly at that cutoff pass the timing check.
+- Existing tracked items and the removal fallback are preserved. Auction end/runoff rules and refresh scheduling are unchanged.
+
+Syntax, source-diff review and focused mocked boundary checks passed. Installation in Vivaldi was reported by the user; browser behavior has not been independently validated.
+
 ## Credits
 
 sparroff (original), SIRIUSs (current), CornerCactus (contributor).
 
-Published from the supplied `Auction_Helper_v0.7.23.txt`, with only update and download metadata added. Script behavior is unchanged.
+Published from `Auction_Helper_v0.7.24.user.js`, with update and download metadata added.
