@@ -20,10 +20,6 @@ The installation link stays the same for future versions. The script's `@updateU
 - Bid processing and the existing proxy start gate use the same 10-minute cutoff as the host tool. Bids exactly at that cutoff pass the timing check.
 - Existing tracked items and the removal fallback are preserved. Auction end/runoff rules and refresh scheduling are unchanged.
 
-Syntax, source-diff review and focused mocked boundary checks passed. Installation in Vivaldi was reported by the user; browser behavior has not been independently validated.
-
 ## Credits
 
 sparroff (original), SIRIUSs (current), CornerCactus (contributor).
-
-Published from `Auction_Helper_v0.7.24.user.js`, with update and download metadata added.
