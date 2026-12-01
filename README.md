@@ -23,3 +23,9 @@ The installation link stays the same for future versions. The script's `@updateU
 ## Credits
 
 sparroff (original), SIRIUSs (current), CornerCactus (contributor).
+
+## Historical versions
+
+- [v0.7.23](versions/0.7.23/auction-helper.user.js): preserved exactly as previously published. Its update metadata still points to the current release.
+
+Historical versions remain under `versions/`; the main installation link serves the latest release.
