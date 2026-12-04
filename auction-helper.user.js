@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Noni's DIY Auction Helper
 // @namespace    HV Forum Tools
-// @version      0.7.24
+// @version      0.7.25
 // @description  Making the Noni's Auction a little more friendly :)
 // @author       sparroff (original), SIRIUSs (current), CornerCactus (contributor)
 // @match        https://forums.e-hentai.org/*showtopic*
@@ -19,7 +19,7 @@
 /*
  * Noni's DIY Auction Helper
  * ------------------------------------------------------------------
- * Patch: Static tracking-icon start gate
+ * Patch: Static tracking-icon start gate + Integer bid parsing/math
  *
  * Release/Patch Notes:
  * Listing icons and bid eligibility use the posted start plus 10 minutes.
@@ -372,9 +372,17 @@ function bid_times_calculate(prev_bid, new_bid){
 }
 
 const parseBid = v => {
-    const n = parseFloat(v);
-    const m = { k:1e3, m:1e6, b:1e9, t:1e12 }[v.toLowerCase().match(/[kmbt]/)?.[0]] || 1;
-    return n * m;
+    const match = String(v).trim().toLowerCase().match(/^(\d+(?:\.\d+)?)([kmbt])?$/);
+    if (!match) return NaN;
+    const [, numStr, unit] = match;
+    const exp = { k: 3, m: 6, b: 9, t: 12 }[unit] || 0;
+    const [intPart, fracPart = ''] = numStr.split('.');
+    const digits = intPart + fracPart;
+    const shift = exp - fracPart.length;
+    if (shift >= 0) {
+        return Number(digits + '0'.repeat(shift));
+    }
+    return Math.round(Number(digits) / (10 ** (-shift)));
 };
 
 const formatBid = n => {
@@ -400,7 +408,10 @@ async function refresh_track(){
         if(line=="") return;
         let st = start_reg.exec(line.trim().toLowerCase());
         if(st!=null){
-            new_bids[st[1]].start = parseBid(st[2].trim());
+            const parsedStart = parseBid(st[2].trim());
+            if(Number.isFinite(parsedStart)) {
+                new_bids[st[1]].start = parsedStart;
+            }
         }
 
         let ss = reg.exec(line.trim().toLowerCase());
@@ -411,9 +422,9 @@ async function refresh_track(){
                 newp_rice=new_bids[ss[1]]["start"];
             }
             else{
-                if((/k|K|m|m|b|B|t|T/i.test(ss[2]))) newp_rice = parseFloat(ss[2].trim())*Number(ss[2].trim().replace(/[0-9]|\./g, '').replace(/k|K/g, '1000').replace(/m|M/g, '1000000').replace(/b|B/g, '1000000000').replace(/t|T/g, '1000000000000'));
-                else newp_rice=parseFloat(ss[2].trim())
+                newp_rice=parseBid(ss[2]);
             }
+            if(!Number.isFinite(newp_rice)) return;
             if(time>=new_bids[ss[1]]["time"]) return;
             if(calculate_bid(new_bids[ss[1]]["price"], newp_rice, new_bids[ss[1]]["start"])){
                 let close = bid_times_calculate(new_bids[ss[1]]["time"], time);
@@ -527,7 +538,7 @@ async function refresh_track(){
 function calculate_bid(price, current=0, start=50000){
     //if(isNaN(price) || isNaN(current)) return false;
     if(current==0) return true;
-    let newm=Math.ceil(price*1.05);
+    let newm=Math.floor((price*21+19)/20);
     if(current<start) return false;
     return current>=newm
 }
@@ -591,17 +602,20 @@ function create_table(obj){
 }
 
 function calculate_inc_bid(e){
-    let price = Number(e.parentNode.querySelector(".NAE_lot_bid").dataset.current_bid)/1000
-    if(price==0){
-        price = Number(e.dataset.start)/1000;
+    const credits = Number(e.parentNode.querySelector(".NAE_lot_bid").dataset.current_bid);
+    let priceK;
+    if(credits === 0){
+        priceK = Number(e.dataset.start)/1000;
     } else{
-        if(price<=300) price=Math.ceil((price*1.05)/20)*20;
-        else if(price<=920) price=Math.ceil((price*1.05)/50)*50;
-        else price=Math.ceil((price*1.05)/100)*100;
+        const currentK = credits / 1000;
+        const step = currentK <= 300 ? 20 : currentK <= 920 ? 50 : 100;
+        const minNextCredits = Math.floor((credits * 21 + 19) / 20);
+        const stepCredits = step * 1000;
+        priceK = Math.floor((minNextCredits + stepCredits - 1) / stepCredits) * step;
     }
 
-    if(price>=1000 && price%100==0) return `${e.innerText} ${price/1000}m`;
-    else return `${e.innerText} ${price}k`
+    if(priceK >= 1000 && priceK % 100 === 0) return `${e.innerText} ${priceK/1000}m`;
+    else return `${e.innerText} ${priceK}k`;
 }
 
 function del_track(lot){
@@ -896,18 +910,19 @@ proxyStyle.innerHTML = `
 document.head.appendChild(proxyStyle);
 
 /**
- * Standardize any user input into "k" units (e.g., "2200k", "2200", and "2200000" all normalize to 2200)
+ * Standardize any user input into "k" units (e.g., "2200k", "2200", "4.1m", and "2200000" normalize to k units)
  * @param {string} input - User raw input
  * @returns {number} Standardized value in k units
  */
 function parseProxyBidValueToK(input) {
-    let val = input.trim().toLowerCase();
-    let num = parseFloat(val);
-    if (isNaN(num)) return NaN;
-
-    if (val.endsWith('k')) {
-        return num; // "2200k" -> 2200
+    const val = input.trim().toLowerCase();
+    if (val === '') return NaN;
+    if (/[kmbt]$/.test(val)) {
+        const credits = parseBid(val);
+        return Number.isFinite(credits) ? credits / 1000 : NaN;
     }
+    const num = Number(val);
+    if (!Number.isFinite(num)) return NaN;
     if (num >= 100000) {
         return num / 1000; // "2200000" (raw Credits) -> 2200
     }
@@ -927,7 +942,7 @@ function openProxyBidWindow(itemId) {
         `Proxy Bid Settings\n\n` +
         `Item Key: ${itemId}\n` +
         `Current Max Limit: ${displayLimit}\n\n` +
-        `Enter your maximum bid amount in k (2200 for 2200k):\n` +
+        `Enter your maximum bid amount (e.g. 2200, 2200k, 4.1m):\n` +
         `(Leave blank and press OK to clear this proxy bid)`,
         currentLimitK || ''
     );
@@ -1059,12 +1074,12 @@ function handleAutoProxyBid() {
             // No current bids exist: Next bid is the starting price
             nextBidCredits = startPrice;
         } else {
-            // Apply the 5% increment rule: Math.ceil(price * 1.05)
-            nextBidCredits = Math.ceil(currentPrice * 1.05);
+            // Apply the 5% increment rule using integer arithmetic
+            nextBidCredits = Math.floor((currentPrice * 21 + 19) / 20);
         }
 
         // Convert calculated next bid to standardized "k" units (round up to ensure validity)
-        const nextBidNumK = Math.ceil(nextBidCredits / 1000);
+        const nextBidNumK = Math.floor((nextBidCredits + 999) / 1000);
 
         // Compare next minimum bid in k with the user's max limit in k
         if (nextBidNumK <= maxLimitK) {

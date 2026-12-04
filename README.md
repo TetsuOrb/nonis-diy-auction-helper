@@ -1,6 +1,6 @@
 # Noni's DIY Auction Helper
 
-Version 0.7.24 of the auction helper for E-Hentai forum auction threads.
+Version 0.7.25 of the auction helper for E-Hentai forum auction threads.
 
 ## Install
 
@@ -14,6 +14,13 @@ If the link displays source text, check that Tampermonkey is enabled and allowed
 
 The installation link stays the same for future versions. The script's `@updateURL` and `@downloadURL` both point to that file; Tampermonkey can check it for updates. Future releases must increase `@version` and replace the same file on `main`.
 
+## v0.7.25 changes
+
+- Bid and start-price parsing now converts decimal amounts directly into integer credits with strict format validation. Malformed values ​​are skipped instead of overwriting tracked start prices or bids.
+- 5% minimum bid checks, manual increment buttons, and proxy auto-bid calculations now use integer arithmetic to prevent floating-point rounding mismatches (such as `4.1m`).
+- Proxy bid limit input now accepts `k`, `m`, `b`, and `t` unit suffixes and rejects partially numeric unitless entries; unitless values ​​`>= 100000` still map to raw credits.
+- The 10-minute start gate, bid step brackets (20k/50k/100k), auction end/runoff rules, and refresh scheduling are unchanged.
+
 ## v0.7.24 changes
 
 - Listing tracking icons are available only when the page loads at or after the posted auction start plus 10 minutes. Reload the page after that time if icons are absent.
@@ -26,4 +33,5 @@ sparroff (original), SIRIUSs (current), CornerCactus (contributor).
 
 ## Historical versions
 
+- [v0.7.24](versions/0.7.24/auction-helper.user.js)
 - [v0.7.23](versions/0.7.23/auction-helper.user.js)
