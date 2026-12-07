@@ -29,7 +29,7 @@ The installation link stays the same for future versions. The script's `@updateU
 
 ## Credits
 
-sparroff (original), SIRIUSs (current), CornerCactus (contributor), ericeric91 / ericericsw (contributor).
+sparroff (original), SIRIUSs (current), CornerCactus (contributor), ericeric91 (contributor).
 
 ## Historical versions
 
