@@ -3,7 +3,7 @@
 // @namespace    HV Forum Tools
 // @version      0.7.25
 // @description  Making the Noni's Auction a little more friendly :)
-// @author       sparroff (original), SIRIUSs (current), CornerCactus (contributor)
+// @author       sparroff (original), SIRIUSs (current), CornerCactus (contributor), ericeric91 / ericericsw (contributor)
 // @match        https://forums.e-hentai.org/*showtopic*
 // @icon         https://forums.e-hentai.org/favicon.ico
 // @grant        GM.addStyle
