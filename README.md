@@ -1,6 +1,6 @@
 # Noni's DIY Auction Helper
 
-Noni's DIY Auction Helper lets you follow HentaiVerse lots and place bids directly in Noni's auction threads on the E-Hentai forums.
+Noni's DIY Auction Helper is a userscript that simplifies participation in HentaiVerse forum DIY auctions through integrated item tracking, bid management, and real-time auction monitoring.
 
 **[Install v0.7.26](https://raw.githubusercontent.com/TetsuOrb/nonis-diy-auction-helper/main/auction-helper.user.js)** · Requires [Tampermonkey](https://www.tampermonkey.net/)
 
