@@ -29,7 +29,7 @@ Tampermonkey can check for and install new versions automatically. You can manag
 ### v0.7.26
 
 - Fixed a bug that could send you to the wrong piece of equipment when a later submission reused a lot code. The tracker now takes equipment links only from the host's official listings.
-- If tracked names are missing links after the update, open the first page of the auction once in each affected tab. This refreshes the links even when the address ends in `&st=0`.
+- If tracked names are missing links after the update, open the first page of the auction once in each affected tab.
 
 ### v0.7.25
 
