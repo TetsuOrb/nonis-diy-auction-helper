@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Noni's DIY Auction Helper
 // @namespace    HV Forum Tools
-// @version      0.7.25
+// @version      0.7.26
 // @description  Making the Noni's Auction a little more friendly :)
 // @author       sparroff (original), SIRIUSs (current), CornerCactus (contributor), ericeric91 (contributor)
 // @match        https://forums.e-hentai.org/*showtopic*
@@ -89,6 +89,7 @@ function refreshloop(){
 (function() {
     if(!(location.href.includes("showtopic") && document.title.includes("DIY") && document.title.includes("Auction"))) return;
     let firstposts = [...document.querySelectorAll('.borderwrap')].filter(function( post ) {return post.querySelector('.postdetails')!=null});
+    const listingBodies = [];
     let topicstarter = ""
     let showTrackingIcons = false;
     for(let i=0;i<firstposts.length;i++){
@@ -99,10 +100,13 @@ function refreshloop(){
             showTrackingIcons = Number.isFinite(auctionTimes?.start) && PAGE_LOAD_TIME >= auctionTimes.start + AUCTION_START_DELAY_MS;
         }
         if(firstposts[i].querySelector('.bigusername').innerText != topicstarter) break
-        Object.assign(LOT_IN_POST, get_all_lots(firstposts[i].querySelector('div[id^="post-"').innerText.split('\n')))
+        const body = firstposts[i].querySelector('div[id^="post-"]');
+        const lots = get_all_lots(body.innerText.split('\n'));
+        listingBodies.push({body, lots});
+        Object.assign(LOT_IN_POST, lots);
         if (showTrackingIcons) format_post(firstposts[i], LOT_IN_POST);
     }
-    get_lot_links();
+    get_lot_links(listingBodies);
     create_menu();
     refresh_track();
     timers();
@@ -185,29 +189,27 @@ function post_bid(str){
 }
 
 
-function get_lot_links(){
+function get_lot_links(listingBodies){
     LOT_LINKS = {}
-    if (!location.href.endsWith(SHOWTOPIC) ) {
-        const raw = sessionStorage.getItem(ssPref + SHOWTOPIC + '_lot_links')
+    const cacheKey = ssPref + SHOWTOPIC + '_lot_links_v2';
+    if (!listingBodies.length) {
+        const raw = sessionStorage.getItem(cacheKey)
         if (raw) LOT_LINKS = JSON.parse(raw)
         return
     }
 
-    const links = document.querySelectorAll('a[href*="/equip/"]');
-
-    // Regex for the immediate preceding text node:
     const re = /\[([a-z0-9_]+)\]\s?$/i;
-
-    links.forEach(link => {
-        const prevNode = link.previousSibling
-        if (prevNode && prevNode.nodeType === Node.TEXT_NODE) {
-            const match = prevNode.textContent.match(re)
-            if (match) {
-                LOT_LINKS[match[1]] = link.getAttribute('href')
+    for (const {body, lots} of listingBodies) {
+        for (const link of body.querySelectorAll('a[href*="/equip/"]')) {
+            const prevNode = link.previousSibling;
+            if (prevNode?.nodeType !== Node.TEXT_NODE) continue;
+            const match = prevNode.textContent.match(re);
+            if (match && Object.hasOwn(lots, match[1])) {
+                LOT_LINKS[match[1]] = link.getAttribute('href');
             }
         }
-    })
-    sessionStorage.setItem(ssPref + SHOWTOPIC + '_lot_links', JSON.stringify(LOT_LINKS) )
+    }
+    sessionStorage.setItem(cacheKey, JSON.stringify(LOT_LINKS) )
 }
 
 

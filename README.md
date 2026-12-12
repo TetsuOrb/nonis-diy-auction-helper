@@ -1,6 +1,6 @@
 # Noni's DIY Auction Helper
 
-Version 0.7.25 of the auction helper for E-Hentai forum auction threads.
+Version 0.7.26 of the auction helper for E-Hentai forum auction threads.
 
 ## Install
 
@@ -13,6 +13,11 @@ If the link displays source text, check that Tampermonkey is enabled and allowed
 ## Updates
 
 The installation link stays the same for future versions. The script's `@updateURL` and `@downloadURL` both point to that file; Tampermonkey can check it for updates. Future releases must increase `@version` and replace the same file on `main`.
+
+## v0.7.26 changes
+
+- Tracker links now come from lots listed in the auction host’s opening posts. Later submissions using the same code can no longer replace the equipment link.
+- Opening page one, including URLs with `&st=0`, rebuilds the link cache. After updating, visit page one once in each auction tab if tracked names appear without links.
 
 ## v0.7.25 changes
 
@@ -33,5 +38,6 @@ sparroff (original), SIRIUSs (current), CornerCactus (contributor), ericeric91 (
 
 ## Historical versions
 
+- [v0.7.25](versions/0.7.25/auction-helper.user.js)
 - [v0.7.24](versions/0.7.24/auction-helper.user.js)
 - [v0.7.23](versions/0.7.23/auction-helper.user.js)
